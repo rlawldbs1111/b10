@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>실습 41종 칵테일 핵심 암기노트 & 실전 테스트 (단답형·짝맞추기)</title>
+<style>
+  :root {
+    --primary: #58cc02;
+    --primary-dark: #46a302;
+    --secondary: #1cb0f6;
+    --secondary-dark: #1899d6;
+    --accent: #ff9600;
+    --danger: #ff4b4b;
+    --danger-dark: #d33131;
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding-bottom: 60px;
+  }
+  header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #fff;
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  header h1 { font-size: 1.55rem; margin-bottom: 6px; letter-spacing: -0.02em; }
+  header p { font-size: 0.92rem; color: #cbd5e1; }
+  .badge-bar {
+    display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+  }
+  .badge {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    color: #f8fafc;
+  }
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: #fff;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    border-color: var(--secondary);
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .container {
+    max-width: 1000px;
+    margin: 24px auto;
+    padding: 0 16px;
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Filter & Search Bar */
+  .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    background: #fff;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    align-items: center;
+  }
+  .controls input[type="text"], .controls select {
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  .controls input[type="text"] { flex: 1; min-width: 200px; }
+  .toggle-hide-btn {
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: none;
+    background: #334155;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .toggle-hide-btn.on { background: var(--accent); }
+
+  /* Note Cards & Tables */
+  .cat-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 22px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  }
+  .cat-header {
+    background: #f8fafc;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cat-header h2 { font-size: 1.08rem; color: #0f172a; }
+  .cat-count {
+    background: #e2e8f0;
+    color: #334155;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #f1f5f9; }
+  th { background: #f8fafc; color: #475569; font-weight: 700; font-size: 0.82rem; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+  .num-col { width: 58px; font-weight: 700; color: #64748b; }
+  .name-ko { font-weight: 700; color: #0f172a; }
+  .name-en { display: block; font-size: 0.78rem; color: #64748b; }
+  .tech-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+  .tech-pill.shake { background: #fef3c7; color: #b45309; }
+  .tech-pill.stir { background: #f3e8ff; color: #7e22ce; }
+  .tech-pill.build { background: #dcfce7; color: #15803d; }
+  .tech-pill.blend { background: #ffe4e6; color: #be123c; }
+  .tech-pill.float { background: #e0e7ff; color: #3730a3; }
+
+  .blankable { transition: all 0.15s; border-radius: 6px; }
+  body.hide-mode .blankable {
+    background: #cbd5e1;
+    color: transparent;
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 6px;
+  }
+  body.hide-mode .blankable.revealed {
+    background: #fef08a;
+    color: #0f172a;
+  }
+
+  /* Summary Grid */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .sum-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .sum-box h3 { font-size: 0.98rem; margin-bottom: 8px; color: #0369a1; }
+  .sum-box p { font-size: 0.88rem; color: #334155; }
+
+  /* Quiz Section */
+  .quiz-header-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .stats-row { display: flex; gap: 16px; font-weight: 700; font-size: 0.95rem; }
+  .stat-xp { color: #d97706; }
+  .stat-score { color: #16a34a; }
+  .q-block {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  }
+  .q-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .q-tag.match { background: #e0f2fe; color: #0369a1; }
+  .q-tag.short { background: #dcfce7; color: #15803d; }
+  .q-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 14px; }
+
+  /* Matching Game UI */
+  .match-board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .match-item {
+    padding: 11px 14px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.12s;
+  }
+  .match-item:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+  .match-item.selected { border-color: var(--secondary); background: #e0f2fe; color: #0369a1; }
+  .match-item.matched {
+    border-color: var(--primary);
+    background: #dcfce7;
+    color: #166534;
+    cursor: default;
+    opacity: 0.85;
+  }
+  .match-item.wrong {
+    border-color: var(--danger);
+    background: #fee2e2;
+    animation: shakeAnim 0.3s;
+  }
+  @keyframes shakeAnim {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  /* Short Answer UI */
+  .short-input-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .short-input {
+    flex: 1;
+    min-width: 220px;
+    padding: 10px 14px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    outline: none;
+  }
+  .short-input:focus { border-color: var(--secondary); }
+  .btn-check {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--primary-dark);
+  }
+  .btn-check:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--primary-dark); }
+  .btn-ans {
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .feedback {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .feedback.no { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .feedback.info { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+
+  /* Endless Drill Mode */
+  .drill-card {
+    background: #fff;
+    border-radius: 18px;
+    border: 2px solid #e2e8f0;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .drill-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pill-filter {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill-filter.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+  @media (max-width: 640px) {
+    .match-board { grid-template-columns: 1fr; }
+    th, td { padding: 8px 10px; font-size: 0.82rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>실습 41종 칵테일 핵심 암기노트 & 실전 테스트</h1>
+  <p>부재료·가니쉬·제조순서 제외 | 오직 <strong>칵테일명 · 제조기법 · 주재료 · 리큐르</strong> 4대 핵심만 완벽 암기</p>
+  <div class="badge-bar">
+    <span class="badge">총 41종 레시피 (16-2번 포함)</span>
+    <span class="badge">짝맞추기 + 단답형 전용</span>
+    <span class="badge">빈칸 가리기 암기 모드 지원</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('note', this)">1. 핵심 암기노트 (41종)</button>
+  <button class="tab-btn" onclick="switchTab('summary', this)">2. 제조기법·혼동 포인트 요약</button>
+  <button class="tab-btn" onclick="switchTab('quiz', this)">3. 실전 30제 (짝맞추기·단답형)</button>
+  <button class="tab-btn" onclick="switchTab('drill', this)">4. 무한 랜덤 훈련 (41종 전범위)</button>
+</div>
+
+<div class="container">
+
+  <!-- TAB 1: 암기노트 -->
+  <div id="sec-note" class="section active">
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="칵테일명, 주재료, 리큐르, 제조기법 검색..." oninput="renderNote()">
+      <select id="baseFilter" onchange="renderNote()">
+        <option value="ALL">전체 기주 (41종)</option>
+        <option value="위스키">위스키 (6종)</option>
+        <option value="럼">럼 (7종)</option>
+        <option value="보드카">보드카 (5종)</option>
+        <option value="드라이 진">드라이 진 (5종)</option>
+        <option value="브랜디">브랜디 (4종)</option>
+        <option value="데킬라">데킬라 (2종)</option>
+        <option value="한국 전통주">한국 전통주 (5종)</option>
+        <option value="기타">리큐르중심·혼합·와인·무알코올 (7종)</option>
+      </select>
+      <button class="toggle-hide-btn" id="hideBtn" onclick="toggleHideMode()">빈칸 가리기 OFF (클릭 시 개별 확인)</button>
+    </div>
+    <div id="noteContainer"></div>
+  </div>
+
+  <!-- TAB 2: 요약 -->
+  <div id="sec-summary" class="section">
+    <div class="summary-grid" id="techSummaryGrid"></div>
+
+    <div class="cat-card">
+      <div class="cat-header">
+        <h2>시험 단골! 헷갈리기 쉬운 핵심 대비 4대 포인트</h2>
+      </div>
+      <table>
+        <thead>
+          <tr><th>비교 조합</th><th>공통점</th><th>결정적 차이점 (출제 포인트)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>맨해튼 vs 불바디에</strong></td>
+            <td>버번 위스키 + 스위트 베르무트 + Stir</td>
+            <td>맨해튼 = <strong>앙고스투라 비터스</strong> / 불바디에 = <strong>캄파리</strong></td>
+          </tr>
+          <tr>
+            <td><strong>불바디에 vs 네그로니</strong></td>
+            <td>스위트 베르무트 + 캄파리</td>
+            <td>불바디에 = <strong>버번 위스키 (Stir)</strong> / 네그로니 = <strong>드라이 진 (Build)</strong></td>
+          </tr>
+          <tr>
+            <td><strong>브랜디 알렉산더 vs 그래스호퍼</strong></td>
+            <td>크렘 드 카카오 사용 + Shake</td>
+            <td>알렉산더 = <strong>브랜디 + 크렘 드 카카오(브라운)</strong><br>그래스호퍼 = <strong>크렘 드 망트(그린) + 크렘 드 카카오(화이트)</strong></td>
+          </tr>
+          <tr>
+            <td><strong>민트 리큐르 3종 구분</strong></td>
+            <td>민트 계열 리큐르 사용</td>
+            <td>푸스 카페 = <strong>크림 드 민트</strong> (Floating)<br>진도 = <strong>크렘 드 민트(화이트)</strong> (Shake)<br>그래스호퍼 = <strong>크렘 드 망트(그린)</strong> (Shake)</td>
+          </tr>
+          <tr>
+            <td><strong>트리플 섹 포함 8종</strong></td>
+            <td>오렌지 리큐르(트리플 섹) 사용</td>
+            <td>마이 타이(럼), 코스모폴리탄(보드카), 사이드카(브랜디), 허니문(애플 브랜디), 마르가리타(데킬라), 풋사랑(안동소주), 고창(복분자 와인), 롱아일랜드 아이스티(4대 증류주 혼합)</td>
+          </tr>
+          <tr>
+            <td><strong>깔루아 포함 3종</strong></td>
+            <td>커피 리큐르(깔루아) 사용</td>
+            <td>블랙 러시안(보드카), B-52(리큐르 중심), 금산(금산 인삼주)</td>
+          </tr>
+          <tr>
+            <td><strong>애플 퍼커 포함 3종</strong></td>
+            <td>사과 리큐르(애플 퍼커) 사용</td>
+            <td>애플 마티니(보드카), 풋사랑(안동소주), 금산(금산 인삼주)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: 실전 30제 -->
+  <div id="sec-quiz" class="section">
+    <div class="quiz-header-card">
+      <div>
+        <strong>실전 암기 테스트 30제</strong> (Part A: 짝맞추기 4세트 / Part B: 단답형 26문항)
+      </div>
+      <div class="stats-row">
+        <span class="stat-score">정답 수: <span id="qCorrect">0</span> / 30</span>
+        <span class="stat-xp">XP: <span id="qXp">0</span></span>
+        <button class="btn-ans" onclick="resetQuiz()">초기화</button>
+      </div>
+    </div>
+    <div id="quizContainer"></div>
+  </div>
+
+  <!-- TAB 4: 무한 랜덤 훈련 -->
+  <div id="sec-drill" class="section">
+    <div class="drill-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2>41종 전범위 무한 랜덤 훈련 (짝맞추기 · 단답형)</h2>
+        <div class="stats-row">
+          <span class="stat-score">연속 정답: <span id="dStreak">0</span></span>
+          <span class="stat-xp">누적 XP: <span id="dXp">0</span></span>
+        </div>
+      </div>
+      <div class="drill-controls">
+        <button class="pill-filter active" onclick="setDrillMode('ALL', this)">전체 혼합 (짝맞추기+단답형)</button>
+        <button class="pill-filter" onclick="setDrillMode('MATCH', this)">짝맞추기 집중 (5쌍씩)</button>
+        <button class="pill-filter" onclick="setDrillMode('SHORT', this)">단답형 집중 (기법·주재료·리큐르)</button>
+      </div>
+      <div id="drillArea"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const COCKTAILS = [
+  // 위스키 (6)
+  { num: "4", ko: "맨해튼", en: "Manhattan", cat: "위스키", tech: "Stir", base: "버번 위스키", liqueur: "스위트 베르무트, 앙고스투라 비터스" },
+  { num: "5", ko: "올드 패션드", en: "Old Fashioned", cat: "위스키", tech: "Build", base: "버번 위스키", liqueur: "앙고스투라 비터스" },
+  { num: "9", ko: "위스키 사워", en: "Whiskey Sour", cat: "위스키", tech: "Shake + Build", base: "버번 위스키", liqueur: "없음" },
+  { num: "10", ko: "뉴욕", en: "New York", cat: "위스키", tech: "Shake", base: "버번 위스키", liqueur: "없음" },
+  { num: "37", ko: "불바디에", en: "Boulevardier", cat: "위스키", tech: "Stir", base: "버번 위스키", liqueur: "스위트 베르무트, 캄파리" },
+  { num: "6", ko: "러스티 네일", en: "Rusty Nail", cat: "위스키", tech: "Build", base: "스카치 위스키", liqueur: "드람뷔 (Drambuie)" },
+
+  // 럼 (7)
+  { num: "11", ko: "다이키리", en: "Daiquiri", cat: "럼", tech: "Shake", base: "라이트 럼", liqueur: "없음" },
+  { num: "13", ko: "바카디", en: "Bacardi", cat: "럼", tech: "Shake", base: "바카디 럼 화이트", liqueur: "없음" },
+  { num: "17", ko: "쿠바 리브레", en: "Cuba Libre", cat: "럼", tech: "Build", base: "럼", liqueur: "없음" },
+  { num: "26", ko: "피나 콜라다", en: "Piña Colada", cat: "럼", tech: "Blending", base: "럼", liqueur: "없음" },
+  { num: "27", ko: "마이 타이", en: "Mai Tai", cat: "럼", tech: "Blending", base: "럼", liqueur: "트리플 섹" },
+  { num: "28", ko: "블루 하와이안", en: "Blue Hawaiian", cat: "럼", tech: "Blending", base: "럼", liqueur: "블루 큐라소, 코코넛 럼(말리부)" },
+  { num: "39", ko: "바카디 칵테일", en: "Bacardi Cocktail", cat: "럼", tech: "Shake", base: "바카디 럼 화이트", liqueur: "없음" },
+
+  // 보드카 (5)
+  { num: "7", ko: "블랙 러시안", en: "Black Russian", cat: "보드카", tech: "Build", base: "보드카", liqueur: "깔루아 (Kahlúa)" },
+  { num: "15", ko: "애플 마티니", en: "Apple Martini", cat: "보드카", tech: "Shake", base: "보드카", liqueur: "애플 퍼커" },
+  { num: "16", ko: "코스모폴리탄", en: "Cosmopolitan", cat: "보드카", tech: "Shake", base: "보드카", liqueur: "트리플 섹" },
+  { num: "18", ko: "시 브리즈", en: "Sea Breeze", cat: "보드카", tech: "Build", base: "보드카", liqueur: "없음" },
+  { num: "22", ko: "모스코뮬", en: "Moscow Mule", cat: "보드카", tech: "Build", base: "보드카", liqueur: "없음" },
+
+  // 드라이 진 (5)
+  { num: "3", ko: "드라이 마티니", en: "Dry Martini", cat: "드라이 진", tech: "Stir", base: "드라이 진", liqueur: "드라이 베르무트" },
+  { num: "16-2", ko: "싱가포르 슬링", en: "Singapore Sling", cat: "드라이 진", tech: "Shake + Build", base: "드라이 진", liqueur: "체리 브랜디" },
+  { num: "19", ko: "네그로니", en: "Negroni", cat: "드라이 진", tech: "Build", base: "드라이 진", liqueur: "스위트 베르무트, 캄파리" },
+  { num: "23", ko: "애프리콧", en: "Apricot", cat: "드라이 진", tech: "Shake", base: "드라이 진", liqueur: "애프리콧 브랜디" },
+  { num: "34", ko: "진 피즈", en: "Gin Fizz", cat: "드라이 진", tech: "Shake + Build", base: "드라이 진", liqueur: "없음" },
+
+  // 브랜디 (4)
+  { num: "1", ko: "푸스 카페", en: "Pousse Café", cat: "브랜디", tech: "Floating", base: "브랜디", liqueur: "크림 드 민트" },
+  { num: "21", ko: "사이드카", en: "Sidecar", cat: "브랜디", tech: "Shake", base: "브랜디", liqueur: "트리플 섹" },
+  { num: "24", ko: "허니문", en: "Honeymoon", cat: "브랜디", tech: "Shake", base: "애플 브랜디", liqueur: "베네딕틴 D.O.M, 트리플 섹" },
+  { num: "38", ko: "브랜디 알렉산더", en: "Brandy Alexander", cat: "브랜디", tech: "Shake", base: "브랜디", liqueur: "크렘 드 카카오(브라운)" },
+
+  // 데킬라 (2)
+  { num: "8", ko: "마르가리타", en: "Margarita", cat: "데킬라", tech: "Shake", base: "데킬라", liqueur: "트리플 섹" },
+  { num: "25", ko: "데킬라 선라이즈", en: "Tequila Sunrise", cat: "데킬라", tech: "Build + Float", base: "데킬라", liqueur: "없음" },
+
+  // 한국 전통주 (5)
+  { num: "29", ko: "힐링", en: "Healing", cat: "한국 전통주", tech: "Shake", base: "감홍로", liqueur: "베네딕틴, 크렘 드 카시스" },
+  { num: "30", ko: "진도", en: "Jindo", cat: "한국 전통주", tech: "Shake", base: "진도 홍주", liqueur: "크렘 드 민트(화이트)" },
+  { num: "31", ko: "풋사랑", en: "Puppy Love", cat: "한국 전통주", tech: "Shake", base: "안동소주", liqueur: "트리플 섹, 애플 퍼커" },
+  { num: "32", ko: "금산", en: "Geumsan", cat: "한국 전통주", tech: "Shake", base: "금산 인삼주", liqueur: "깔루아, 애플 퍼커" },
+  { num: "33", ko: "고창", en: "Gochang", cat: "한국 전통주", tech: "Stir", base: "복분자 와인", liqueur: "트리플 섹" },
+
+  // 기타: 리큐르 중심 · 4대 증류주 혼합 · 화이트 와인 · 무알코올 (7)
+  { num: "2", ko: "B-52", en: "B-52", cat: "기타", tech: "Floating", base: "리큐르 중심", liqueur: "깔루아, 베일리스, 그랑 마니에" },
+  { num: "12", ko: "준 벅", en: "June Bug", cat: "기타", tech: "Shake", base: "리큐르 중심", liqueur: "멜론 리큐르, 코코넛 럼, 바나나 리큐르" },
+  { num: "14", ko: "그래스호퍼", en: "Grasshopper", cat: "기타", tech: "Shake", base: "리큐르 중심", liqueur: "크렘 드 망트(그린), 크렘 드 카카오(화이트)" },
+  { num: "20", ko: "롱아일랜드 아이스티", en: "Long Island Iced Tea", cat: "기타", tech: "Build", base: "드라이 진, 보드카, 화이트 럼, 데킬라", liqueur: "트리플 섹" },
+  { num: "40", ko: "키르", en: "Kir", cat: "기타", tech: "Build", base: "화이트 와인", liqueur: "크렘 드 카시스" },
+  { num: "35", ko: "버진 후르츠 펀치", en: "Virgin Fruit Punch", cat: "기타", tech: "Blending", base: "무알코올", liqueur: "없음" },
+  { num: "36", ko: "프레시 레몬 스쿼시", en: "Fresh Lemon Squash", cat: "기타", tech: "Build", base: "무알코올", liqueur: "없음" }
+];
+
+const CAT_LABELS = {
+  "위스키": "① 위스키 베이스 (버번 5종 · 스카치 1종)",
+  "럼": "② 럼 베이스 (7종)",
+  "보드카": "③ 보드카 베이스 (5종)",
+  "드라이 진": "④ 드라이 진 베이스 (5종)",
+  "브랜디": "⑤ 브랜디 베이스 (4종)",
+  "데킬라": "⑥ 데킬라 베이스 (2종)",
+  "한국 전통주": "⑦ 한국 전통주 베이스 (5종)",
+  "기타": "⑧ 리큐르 중심 · 4대 증류주 혼합 · 화이트 와인 · 무알코올 (7종)"
+};
+
+function techBadgeClass(t) {
+  if (t.includes("Float")) return "float";
+  if (t.includes("Stir")) return "stir";
+  if (t.includes("Blend")) return "blend";
+  if (t.includes("Shake") && t.includes("Build")) return "shake";
+  if (t.includes("Shake")) return "shake";
+  return "build";
+}
+
+function renderNote() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const f = document.getElementById("baseFilter").value;
+  const container = document.getElementById("noteContainer");
+  container.innerHTML = "";
+
+  const cats = Object.keys(CAT_LABELS);
+  cats.forEach(cat => {
+    if (f !== "ALL" && f !== cat) return;
+    const list = COCKTAILS.filter(c => {
+      if (c.cat !== cat) return false;
+      if (!q) return true;
+      return (
+        c.ko.toLowerCase().includes(q) ||
+        c.en.toLowerCase().includes(q) ||
+        c.tech.toLowerCase().includes(q) ||
+        c.base.toLowerCase().includes(q) ||
+        c.liqueur.toLowerCase().includes(q) ||
+        c.num.toLowerCase().includes(q)
+      );
+    });
+    if (list.length === 0) return;
+
+    const card = document.createElement("div");
+    card.className = "cat-card";
+    card.innerHTML = `
+      <div class="cat-header">
+        <h2>${CAT_LABELS[cat]}</h2>
+        <span class="cat-count">${list.length}종</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="num-col">번호</th>
+            <th>칵테일명 (한글 / 영문)</th>
+            <th>제조기법</th>
+            <th>주재료 (베이스)</th>
+            <th>리큐르 (혼성주·베르무트·비터스)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(c => `
+            <tr>
+              <td class="num-col">${c.num}</td>
+              <td><span class="name-ko">${c.ko}</span><span class="name-en">${c.en}</span></td>
+              <td><span class="blankable" onclick="this.classList.toggle('revealed')"><span class="tech-pill ${techBadgeClass(c.tech)}">${c.tech}</span></span></td>
+              <td><span class="blankable" onclick="this.classList.toggle('revealed')"><strong>${c.base}</strong></span></td>
+              <td><span class="blankable" onclick="this.classList.toggle('revealed')">${c.liqueur}</span></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function toggleHideMode() {
+  document.body.classList.toggle("hide-mode");
+  const btn = document.getElementById("hideBtn");
+  const isOn = document.body.classList.contains("hide-mode");
+  btn.textContent = isOn ? "빈칸 가리기 ON (가려진 칸 클릭 시 정답 확인)" : "빈칸 가리기 OFF (클릭 시 개별 확인)";
+  btn.classList.toggle("on", isOn);
+  document.querySelectorAll(".blankable").forEach(el => el.classList.remove("revealed"));
+}
+
+function renderSummary() {
+  const groups = {};
+  COCKTAILS.forEach(c => {
+    if (!groups[c.tech]) groups[c.tech] = [];
+    groups[c.tech].push(`${c.ko}(${c.num})`);
+  });
+  const order = ["Stir", "Floating", "Build + Float", "Shake + Build", "Blending", "Build", "Shake"];
+  const grid = document.getElementById("techSummaryGrid");
+  grid.innerHTML = order.map(t => `
+    <div class="sum-box">
+      <h3>${t} (${groups[t].length}종)</h3>
+      <p>${groups[t].join(", ")}</p>
+    </div>
+  `).join("");
+}
+
+/* ================= 실전 30제 데이터 ================= */
+const MATCH_QUESTIONS = [
+  {
+    id: 1,
+    title: "문제 1. 칵테일 이름 ↔ 대표 주재료(베이스) 짝맞추기",
+    pairs: [
+      { l: "불바디에 (Boulevardier)", r: "버번 위스키" },
+      { l: "러스티 네일 (Rusty Nail)", r: "스카치 위스키" },
+      { l: "허니문 (Honeymoon)", r: "애플 브랜디" },
+      { l: "힐링 (Healing)", r: "감홍로" },
+      { l: "풋사랑 (Puppy Love)", r: "안동소주" },
+      { l: "고창 (Gochang)", r: "복분자 와인" }
+    ]
+  },
+  {
+    id: 2,
+    title: "문제 2. 칵테일 이름 ↔ 제조기법 짝맞추기",
+    pairs: [
+      { l: "고창 (Gochang)", r: "Stir" },
+      { l: "데킬라 선라이즈 (Tequila Sunrise)", r: "Build + Float" },
+      { l: "싱가포르 슬링 (Singapore Sling)", r: "Shake + Build" },
+      { l: "네그로니 (Negroni)", r: "Build" },
+      { l: "마이 타이 (Mai Tai)", r: "Blending" },
+      { l: "푸스 카페 (Pousse Café)", r: "Floating" }
+    ]
+  },
+  {
+    id: 3,
+    title: "문제 3. 칵테일 이름 ↔ 핵심 리큐르(혼성주) 짝맞추기",
+    pairs: [
+      { l: "러스티 네일 (Rusty Nail)", r: "드람뷔" },
+      { l: "허니문 (Honeymoon)", r: "베네딕틴 D.O.M, 트리플 섹" },
+      { l: "힐링 (Healing)", r: "베네딕틴, 크렘 드 카시스" },
+      { l: "금산 (Geumsan)", r: "깔루아, 애플 퍼커" },
+      { l: "B-52", r: "깔루아, 베일리스, 그랑 마니에" },
+      { l: "준 벅 (June Bug)", r: "멜론 리큐르, 코코넛 럼, 바나나 리큐르" }
+    ]
+  },
+  {
+    id: 4,
+    title: "문제 4. 한국 전통주 5종 ↔ 주재료 · 리큐르 조합 짝맞추기",
+    pairs: [
+      { l: "29. 힐링 (Healing)", r: "감홍로 + 베네딕틴, 크렘 드 카시스" },
+      { l: "30. 진도 (Jindo)", r: "진도 홍주 + 크렘 드 민트(화이트)" },
+      { l: "31. 풋사랑 (Puppy Love)", r: "안동소주 + 트리플 섹, 애플 퍼커" },
+      { l: "32. 금산 (Geumsan)", r: "금산 인삼주 + 깔루아, 애플 퍼커" },
+      { l: "33. 고창 (Gochang)", r: "복분자 와인 + 트리플 섹" }
+    ]
+  }
+];
+
+const SHORT_QUESTIONS = [
+  { id: 5, q: "전체 41종 중 Stir 기법을 사용하는 칵테일 4가지를 모두 쓰시오.", keys: ["맨해튼", "불바디에", "드라이 마티니", "고창"], ans: "맨해튼, 불바디에, 드라이 마티니, 고창" },
+  { id: 6, q: "전체 41종 중 Floating 기법만 단독으로 사용하는 칵테일 2가지를 쓰시오.", keys: ["푸스 카페", "B-52"], ans: "푸스 카페, B-52" },
+  { id: 7, q: "전체 41종 중 Shake + Build 복합 기법을 사용하는 칵테일 3가지를 모두 쓰시오.", keys: ["위스키 사워", "싱가포르 슬링", "진 피즈"], ans: "위스키 사워, 싱가포르 슬링, 진 피즈" },
+  { id: 8, q: "전체 41종 중 Blending 기법을 사용하는 칵테일 4가지를 모두 쓰시오.", keys: ["피나 콜라다", "마이 타이", "블루 하와이안", "버진 후르츠 펀치"], ans: "피나 콜라다, 마이 타이, 블루 하와이안, 버진 후르츠 펀치" },
+  { id: 9, q: "데킬라 베이스 2종인 마르가리타와 데킬라 선라이즈의 제조기법을 각각 쓰시오.", keys: ["Shake", "Build + Float"], ans: "마르가리타: Shake / 데킬라 선라이즈: Build + Float" },
+  { id: 10, q: "보드카 베이스 5종 중 Shake 기법 2가지와 Build 기법 3가지를 각각 쓰시오.", keys: ["애플 마티니", "코스모폴리탄", "블랙 러시안", "시 브리즈", "모스코뮬"], ans: "Shake: 애플 마티니, 코스모폴리탄 / Build: 블랙 러시안, 시 브리즈, 모스코뮬" },
+  { id: 11, q: "위스키 베이스 6종 중 유일하게 스카치 위스키를 사용하는 칵테일 이름과 리큐르를 쓰시오.", keys: ["러스티 네일", "드람뷔"], ans: "러스티 네일 / 드람뷔 (Drambuie)" },
+  { id: 12, q: "브랜디 베이스 4종 중 일반 브랜디가 아닌 애플 브랜디를 주재료로 쓰는 칵테일 이름을 쓰시오.", keys: ["허니문"], ans: "허니문 (Honeymoon)" },
+  { id: 13, q: "롱아일랜드 아이스티에 들어가는 4대 증류주(주재료) 4가지와 리큐르 1가지를 모두 쓰시오.", keys: ["드라이 진", "보드카", "화이트 럼", "데킬라", "트리플 섹"], ans: "주재료: 드라이 진, 보드카, 화이트 럼, 데킬라 / 리큐르: 트리플 섹" },
+  { id: 14, q: "키르(Kir)의 주재료, 리큐르, 제조기법을 각각 쓰시오.", keys: ["화이트 와인", "크렘 드 카시스", "Build"], ans: "주재료: 화이트 와인 / 리큐르: 크렘 드 카시스 / 제조기법: Build" },
+  { id: 15, q: "별도의 증류주 없이 리큐르만으로 구성된 '리큐르 중심' 칵테일 3가지 이름을 모두 쓰시오.", keys: ["B-52", "준 벅", "그래스호퍼"], ans: "B-52, 준 벅, 그래스호퍼" },
+  { id: 16, q: "전체 41종 중 무알코올 칵테일 2가지 이름과 각각의 제조기법을 쓰시오.", keys: ["버진 후르츠 펀치", "Blending", "프레시 레몬 스쿼시", "Build"], ans: "버진 후르츠 펀치 (Blending), 프레시 레몬 스쿼시 (Build)" },
+  { id: 17, q: "맨해튼과 불바디에는 모두 버번 위스키 + 스위트 베르무트를 기본으로 한다. 두 칵테일의 마지막 비터스/리큐르 차이를 각각 쓰시오.", keys: ["앙고스투라 비터스", "캄파리"], ans: "맨해튼: 앙고스투라 비터스 / 불바디에: 캄파리" },
+  { id: 18, q: "블루 하와이안에 들어가는 리큐르 2가지를 쓰시오.", keys: ["블루 큐라소", "코코넛 럼"], ans: "블루 큐라소, 코코넛 럼(말리부)" },
+  { id: 19, q: "드라이 마티니의 주재료와 리큐르를 쓰시오.", keys: ["드라이 진", "드라이 베르무트"], ans: "주재료: 드라이 진 / 리큐르: 드라이 베르무트" },
+  { id: 20, q: "싱가포르 슬링과 애프리콧은 모두 드라이 진 베이스이다. 각각에 들어가는 과일 브랜디(리큐르) 이름을 쓰시오.", keys: ["체리 브랜디", "애프리콧 브랜디"], ans: "싱가포르 슬링: 체리 브랜디 / 애프리콧: 애프리콧 브랜디" },
+  { id: 21, q: "네그로니의 주재료, 리큐르 2가지, 제조기법을 모두 쓰시오.", keys: ["드라이 진", "스위트 베르무트", "캄파리", "Build"], ans: "주재료: 드라이 진 / 리큐르: 스위트 베르무트, 캄파리 / 제조기법: Build" },
+  { id: 22, q: "브랜디 알렉산더와 그래스호퍼에 들어가는 크렘 드 카카오의 색상 차이를 구분하여 쓰시오.", keys: ["브라운", "화이트"], ans: "브랜디 알렉산더: 크렘 드 카카오(브라운) / 그래스호퍼: 크렘 드 카카오(화이트)" },
+  { id: 23, q: "블랙 러시안, B-52, 금산에 공통으로 들어가는 커피 리큐르 이름을 쓰시오.", keys: ["깔루아"], ans: "깔루아 (Kahlúa)" },
+  { id: 24, q: "애플 퍼커가 들어가는 칵테일 3가지를 모두 쓰시오.", keys: ["애플 마티니", "풋사랑", "금산"], ans: "애플 마티니, 풋사랑, 금산" },
+  { id: 25, q: "트리플 섹이 들어가는 칵테일 8가지를 모두 쓰시오.", keys: ["마이 타이", "코스모폴리탄", "사이드카", "허니문", "마르가리타", "풋사랑", "고창", "롱아일랜드 아이스티"], ans: "마이 타이, 코스모폴리탄, 사이드카, 허니문, 마르가리타, 풋사랑, 고창, 롱아일랜드 아이스티 (총 8종)" },
+  { id: 26, q: "리큐르가 전혀 들어가지 않는 럼 베이스 칵테일 5가지를 모두 쓰시오.", keys: ["다이키리", "바카디", "쿠바 리브레", "피나 콜라다", "바카디 칵테일"], ans: "다이키리, 바카디, 쿠바 리브레, 피나 콜라다, 바카디 칵테일" },
+  { id: 27, q: "리큐르가 전혀 들어가지 않는 위스키 베이스 칵테일 2가지를 쓰시오.", keys: ["위스키 사워", "뉴욕"], ans: "위스키 사워, 뉴욕" },
+  { id: 28, q: "사이드카와 마르가리타는 모두 '주재료 + 트리플 섹 + Shake' 구조이다. 두 칵테일의 주재료 차이를 각각 쓰시오.", keys: ["브랜디", "데킬라"], ans: "사이드카: 브랜디 / 마르가리타: 데킬라" },
+  { id: 29, q: "푸스 카페의 주재료, 리큐르, 제조기법을 모두 쓰시오.", keys: ["브랜디", "크림 드 민트", "Floating"], ans: "주재료: 브랜디 / 리큐르: 크림 드 민트 / 제조기법: Floating" },
+  { id: 30, q: "준 벅에 들어가는 리큐르 3가지를 모두 쓰시오.", keys: ["멜론 리큐르", "코코넛 럼", "바나나 리큐르"], ans: "멜론 리큐르, 코코넛 럼, 바나나 리큐르" }
+];
+
+let solvedSet = new Set();
+let qXp = 0;
+
+function updateQuizStats() {
+  document.getElementById("qCorrect").textContent = solvedSet.size;
+  document.getElementById("qXp").textContent = qXp;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function createMatchWidget(pairs, onComplete) {
+  const wrap = document.createElement("div");
+  const board = document.createElement("div");
+  board.className = "match-board";
+  const leftCol = document.createElement("div");
+  leftCol.className = "match-col";
+  const rightCol = document.createElement("div");
+  rightCol.className = "match-col";
+
+  let selL = null, selR = null, matchedCount = 0;
+
+  const leftItems = pairs.map((p, idx) => ({ text: p.l, idx }));
+  const rightItems = shuffle(pairs.map((p, idx) => ({ text: p.r, idx })));
+
+  function checkPair() {
+    if (!selL || !selR) return;
+    if (selL.dataset.idx === selR.dataset.idx) {
+      selL.classList.remove("selected");
+      selR.classList.remove("selected");
+      selL.classList.add("matched");
+      selR.classList.add("matched");
+      selL.disabled = true;
+      selR.disabled = true;
+      matchedCount++;
+      selL = null; selR = null;
+      if (matchedCount === pairs.length && onComplete) onComplete();
+    } else {
+      const a = selL, b = selR;
+      a.classList.add("wrong"); b.classList.add("wrong");
+      setTimeout(() => {
+        a.classList.remove("wrong", "selected");
+        b.classList.remove("wrong", "selected");
+      }, 350);
+      selL = null; selR = null;
+    }
+  }
+
+  leftItems.forEach(item => {
+    const btn = document.createElement("button");
+    btn.className = "match-item";
+    btn.textContent = item.text;
+    btn.dataset.idx = item.idx;
+    btn.onclick = () => {
+      if (btn.disabled) return;
+      leftCol.querySelectorAll(".match-item").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selL = btn;
+      checkPair();
+    };
+    leftCol.appendChild(btn);
+  });
+
+  rightItems.forEach(item => {
+    const btn = document.createElement("button");
+    btn.className = "match-item";
+    btn.textContent = item.text;
+    btn.dataset.idx = item.idx;
+    btn.onclick = () => {
+      if (btn.disabled) return;
+      rightCol.querySelectorAll(".match-item").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selR = btn;
+      checkPair();
+    };
+    rightCol.appendChild(btn);
+  });
+
+  board.appendChild(leftCol);
+  board.appendChild(rightCol);
+  wrap.appendChild(board);
+  return wrap;
+}
+
+function normalizeStr(s) {
+  return s.toLowerCase().replace(/[\s\(\)\-\+\·\,\.\/]/g, "");
+}
+
+function renderQuiz() {
+  const container = document.getElementById("quizContainer");
+  container.innerHTML = "";
+
+  MATCH_QUESTIONS.forEach(mq => {
+    const block = document.createElement("div");
+    block.className = "q-block";
+    block.innerHTML = `<span class="q-tag match">짝맞추기</span><div class="q-title">${mq.title}</div>`;
+    const fb = document.createElement("div");
+    fb.className = "feedback ok";
+    fb.textContent = "완벽합니다! 모든 쌍을 정확히 연결했습니다. (+20 XP)";
+    const widget = createMatchWidget(mq.pairs, () => {
+      fb.classList.add("show");
+      if (!solvedSet.has(mq.id)) {
+        solvedSet.add(mq.id);
+        qXp += 20;
+        updateQuizStats();
+      }
+    });
+    block.appendChild(widget);
+    block.appendChild(fb);
+    container.appendChild(block);
+  });
+
+  SHORT_QUESTIONS.forEach(sq => {
+    const block = document.createElement("div");
+    block.className = "q-block";
+    block.innerHTML = `
+      <span class="q-tag short">단답형</span>
+      <div class="q-title">문제 ${sq.id}. ${sq.q}</div>
+      <div class="short-input-row">
+        <input type="text" class="short-input" id="in-${sq.id}" placeholder="핵심 키워드를 쉼표로 구분해 입력하세요..." onkeydown="if(event.key==='Enter') checkShort(${sq.id})">
+        <button class="btn-check" onclick="checkShort(${sq.id})">채점하기</button>
+        <button class="btn-ans" onclick="showShortAns(${sq.id})">정답 보기</button>
+      </div>
+      <div class="feedback" id="fb-${sq.id}"></div>
+    `;
+    container.appendChild(block);
+  });
+}
+
+function checkShort(id) {
+  const sq = SHORT_QUESTIONS.find(x => x.id === id);
+  const val = document.getElementById(`in-${id}`).value.trim();
+  const fb = document.getElementById(`fb-${id}`);
+  if (!val) return;
+
+  const normInput = normalizeStr(val);
+  const missing = sq.keys.filter(k => !normInput.includes(normalizeStr(k)));
+
+  fb.classList.add("show");
+  if (missing.length === 0) {
+    fb.className = "feedback show ok";
+    fb.innerHTML = `<strong>정답입니다! (+15 XP)</strong><br>모범답안: ${sq.ans}`;
+    if (!solvedSet.has(id)) {
+      solvedSet.add(id);
+      qXp += 15;
+      updateQuizStats();
+    }
+  } else {
+    fb.className = "feedback show no";
+    fb.innerHTML = `<strong>아쉽습니다! 빠진 핵심 키워드:</strong> ${missing.join(", ")}<br>모범답안: ${sq.ans}`;
+  }
+}
+
+function showShortAns(id) {
+  const sq = SHORT_QUESTIONS.find(x => x.id === id);
+  const fb = document.getElementById(`fb-${id}`);
+  fb.className = "feedback show info";
+  fb.innerHTML = `<strong>모범답안:</strong> ${sq.ans}`;
+}
+
+function resetQuiz() {
+  solvedSet.clear();
+  qXp = 0;
+  updateQuizStats();
+  renderQuiz();
+}
+
+/* ================= 무한 랜덤 훈련 ================= */
+let drillMode = "ALL";
+let dStreak = 0;
+let dXp = 0;
+
+function setDrillMode(mode, btn) {
+  drillMode = mode;
+  document.querySelectorAll(".pill-filter").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  nextDrill();
+}
+
+function nextDrill() {
+  const area = document.getElementById("drillArea");
+  area.innerHTML = "";
+
+  const type = drillMode === "ALL" ? (Math.random() < 0.45 ? "MATCH" : "SHORT") : drillMode;
+
+  if (type === "MATCH") {
+    const sample = shuffle(COCKTAILS).slice(0, 5);
+    const subType = Math.floor(Math.random() * 3); // 0: 주재료, 1: 제조기법, 2: 리큐르
+    let label = "", pairs = [];
+    if (subType === 0) {
+      label = "칵테일 이름 ↔ 주재료(베이스) 연결하기";
+      pairs = sample.map(c => ({ l: `${c.ko} (${c.en})`, r: c.base }));
+      // 중복 우측값 방지
+      const uniq = new Set(pairs.map(p => p.r));
+      if (uniq.size < 4) { nextDrill(); return; }
+    } else if (subType === 1) {
+      label = "칵테일 이름 ↔ 제조기법 연결하기";
+      const byTech = {};
+      shuffle(COCKTAILS).forEach(c => { if (!byTech[c.tech]) byTech[c.tech] = c; });
+      const picked = Object.values(byTech).slice(0, 5);
+      pairs = picked.map(c => ({ l: `${c.ko} (${c.en})`, r: c.tech }));
+    } else {
+      label = "칵테일 이름 ↔ 리큐르 연결하기";
+      const withLiq = shuffle(COCKTAILS.filter(c => c.liqueur !== "없음")).slice(0, 5);
+      const uniq = new Set(withLiq.map(c => c.liqueur));
+      if (uniq.size < 4) { nextDrill(); return; }
+      pairs = withLiq.map(c => ({ l: `${c.ko} (${c.en})`, r: c.liqueur }));
+    }
+
+    const head = document.createElement("div");
+    head.innerHTML = `<span class="q-tag match">랜덤 짝맞추기</span><div class="q-title">${label}</div>`;
+    const fb = document.createElement("div");
+    fb.className = "feedback ok";
+    fb.innerHTML = `<strong>성공! (+20 XP)</strong> <button class="btn-check" style="margin-left:10px; padding:6px 12px;" onclick="nextDrill()">다음 랜덤 문제 →</button>`;
+
+    const widget = createMatchWidget(pairs, () => {
+      dStreak++; dXp += 20;
+      document.getElementById("dStreak").textContent = dStreak;
+      document.getElementById("dXp").textContent = dXp;
+      fb.classList.add("show");
+    });
+
+    area.appendChild(head);
+    area.appendChild(widget);
+    area.appendChild(fb);
+
+  } else {
+    const c = COCKTAILS[Math.floor(Math.random() * COCKTAILS.length)];
+    const askType = Math.floor(Math.random() * 3); // 0: 제조기법, 1: 주재료, 2: 리큐르
+    let prompt = "", answer = "", keys = [];
+    if (askType === 0) {
+      prompt = `[${c.num}번] <strong>${c.ko} (${c.en})</strong>의 <strong>제조기법</strong>을 쓰시오.`;
+      answer = c.tech;
+      keys = [c.tech];
+    } else if (askType === 1) {
+      prompt = `[${c.num}번] <strong>${c.ko} (${c.en})</strong>의 <strong>주재료(베이스)</strong>를 쓰시오.`;
+      answer = c.base;
+      keys = c.base.split(",").map(s => s.trim());
+    } else {
+      prompt = `[${c.num}번] <strong>${c.ko} (${c.en})</strong>에 들어가는 <strong>리큐르</strong>를 쓰시오. (없으면 '없음' 입력)`;
+      answer = c.liqueur;
+      keys = c.liqueur === "없음" ? ["없음"] : c.liqueur.split(",").map(s => s.replace(/\(.*?\)/g, "").trim());
+    }
+
+    area.innerHTML = `
+      <span class="q-tag short">랜덤 단답형</span>
+      <div class="q-title">${prompt}</div>
+      <div class="short-input-row">
+        <input type="text" class="short-input" id="drillIn" placeholder="정답 입력 후 Enter..." onkeydown="if(event.key==='Enter') checkDrill()">
+        <button class="btn-check" onclick="checkDrill()">채점</button>
+        <button class="btn-ans" onclick="nextDrill()">건너뛰기 →</button>
+      </div>
+      <div class="feedback" id="drillFb"></div>
+    `;
+    window._curDrill = { answer, keys };
+    setTimeout(() => document.getElementById("drillIn")?.focus(), 50);
+  }
+}
+
+function checkDrill() {
+  const val = document.getElementById("drillIn").value.trim();
+  const fb = document.getElementById("drillFb");
+  if (!val || !window._curDrill) return;
+  const { answer, keys } = window._curDrill;
+  const norm = normalizeStr(val);
+  const ok = keys.every(k => norm.includes(normalizeStr(k)));
+  fb.classList.add("show");
+  if (ok) {
+    dStreak++; dXp += 15;
+    document.getElementById("dStreak").textContent = dStreak;
+    document.getElementById("dXp").textContent = dXp;
+    fb.className = "feedback show ok";
+    fb.innerHTML = `<strong>정답! (+15 XP)</strong> 정답: ${answer} <button class="btn-check" style="margin-left:10px; padding:6px 12px;" onclick="nextDrill()">다음 문제 →</button>`;
+  } else {
+    dStreak = 0;
+    document.getElementById("dStreak").textContent = dStreak;
+    fb.className = "feedback show no";
+    fb.innerHTML = `<strong>오답!</strong> 정답은 <strong>${answer}</strong> 입니다. <button class="btn-ans" style="margin-left:10px; padding:6px 12px;" onclick="nextDrill()">다음 문제 →</button>`;
+  }
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("sec-" + name).classList.add("active");
+}
+
+renderNote();
+renderSummary();
+renderQuiz();
+nextDrill();
+</script>
+</body>
+</html>
